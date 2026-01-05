@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tarea.titulo }} - Gestión de Tareas{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">
+            {% if tarea.completada %}
+                <i class="bi bi-check-circle-fill text-success"></i>
+            {% else %}
+                <i class="bi bi-circle text-secondary"></i>
+            {% endif %}
+            {{ tarea.titulo }}
+        </h3>
+        <span class="badge bg-{{ 'success' if tarea.completada else 'warning' }}">
+            {{ 'Completada' if tarea.completada else 'Pendiente' }}
+        </span>
+    </div>
+    <div class="card-body">
+        <h5 class="card-title">Descripción</h5>
+        <p class="card-text">{{ tarea.descripcion or 'Sin descripción' }}</p>
+        
+        <hr>
+        
+        <p class="text-muted">
+            <i class="bi bi-calendar"></i> 
+            <strong>Fecha de creación:</strong> 
+            {{ tarea.fecha_creacion.strftime('%d/%m/%Y a las %H:%M') }}
+        </p>
+        
+        <div class="mt-4">
+            <a href="{{ url_for('editar_tarea', tarea_id=tarea.id) }}" class="btn btn-custom">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <form method="POST" action="{{ url_for('completar_tarea', tarea_id=tarea.id) }}" class="d-inline">
+                <button type="submit" class="btn btn-{{ 'warning' if tarea.completada else 'success' }}">
+                    <i class="bi bi-{{ 'x-circle' if tarea.completada else 'check-circle' }}"></i>
+                    {{ 'Marcar como pendiente' if tarea.completada else 'Marcar como completada' }}
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('eliminar_tarea', tarea_id=tarea.id) }}" class="d-inline"
+                  onsubmit="return confirm('¿Estás seguro de eliminar esta tarea?');">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Eliminar
+                </button>
+            </form>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
